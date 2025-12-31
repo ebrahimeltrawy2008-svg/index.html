@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الاختبارات الذكية</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: var(--bg); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+        #quiz-container { 
+            background: white; 
+            padding: 2.5rem; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            width: 90%; 
+            max-width: 500px; 
+            text-align: center;
+        }
+        .option { 
+            display: block; 
+            width: 100%; 
+            padding: 15px; 
+            margin: 10px 0; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            text-align: right; 
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        .option:hover { border-color: var(--primary); background: #f0f7ff; }
+        .selected { background: var(--primary) !important; color: white; border-color: var(--primary); }
+        button#next-btn { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 12px 30px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 1.1rem; 
+            margin-top: 20px;
+            width: 100%;
+        }
+        #result-area { font-size: 1.5rem; font-weight: bold; color: #1e293b; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="quiz-content">
+        <h2 id="question">جاري التحميل...</h2>
+        <div id="options"></div>
+        <button onclick="checkAnswer()" id="next-btn">تأكيد الإجابة</button>
+    </div>
+    <div id="result-area"></div>
+</div>
+
+<script>
+    // الأسئلة المدمجة داخل الكود (يمكنك إضافة المزيد هنا)
+    const questionsBank = [
+        {
+            title: "ما هي عاصمة المملكة العربية السعودية؟",
+            options: ["مكة المكرمة", "الرياض", "جدة", "المدينة المنورة"],
+            answer: "الرياض"
+        },
+        {
+            title: "كم عدد كواكب المجموعة الشمسية؟",
+            options: ["7", "8", "9", "10"],
+            answer: "8"
+        }
+    ];
+
+    // اختيار سؤال عشوائي من القائمة
+    const q = questionsBank[Math.floor(Math.random() * questionsBank.length)];
+    let selectedAnswer = "";
+
+    function initQuiz() {
+        document.getElementById('question').innerText = q.title;
+        const optionsDiv = document.getElementById('options');
+        
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = opt;
+            btn.onclick = () => {
+                document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedAnswer = opt;
+            };
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer() {
+        if (!selectedAnswer) {
+            alert("يرجى اختيار إجابة أولاً!");
+            return;
+        }
+
+        const container = document.getElementById('quiz-container');
+        if (selectedAnswer === q.answer) {
+            container.innerHTML = `<div id="result-area" style="color: green;">إجابة صحيحة! 🎉<br><br><button onclick="location.reload()" id="next-btn">سؤال آخر</button></div>`;
+        } else {
+            container.innerHTML = `<div id="result-area" style="color: red;">إجابة خاطئة! ❌<br><small>الإجابة الصحيحة هي: ${q.answer}</small><br><br><button onclick="location.reload()" id="next-btn">حاول مجدداً</button></div>`;
+        }
+    }
+
+    // تشغيل الاختبار عند تحميل الصفحة
+    initQuiz();
+</script>
+
+</body>
+</html>
