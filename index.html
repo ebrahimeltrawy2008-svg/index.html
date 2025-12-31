@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة الاختبارات الذكية</title>
+    <title>اختبار الأسماء</title>
     <style>
         :root { --primary: #2563eb; --bg: #f8fafc; }
         body { 
@@ -21,25 +21,27 @@
             border-radius: 15px; 
             box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
             width: 90%; 
-            max-width: 500px; 
+            max-width: 450px; 
             text-align: center;
         }
+        h2 { color: #1e293b; margin-bottom: 1.5rem; }
         .option { 
             display: block; 
             width: 100%; 
-            padding: 15px; 
+            padding: 12px; 
             margin: 10px 0; 
             border: 2px solid #e2e8f0; 
             border-radius: 10px; 
             cursor: pointer; 
-            text-align: right; 
-            font-size: 1.1rem;
+            text-align: center; 
+            font-size: 1.2rem;
             transition: all 0.2s ease;
             background: white;
+            font-weight: 500;
         }
         .option:hover { border-color: var(--primary); background: #f0f7ff; }
         .selected { background: var(--primary) !important; color: white; border-color: var(--primary); }
-        button#next-btn { 
+        button#submit-btn { 
             background: var(--primary); 
             color: white; 
             border: none; 
@@ -50,48 +52,42 @@
             margin-top: 20px;
             width: 100%;
         }
-        #result-area { font-size: 1.5rem; font-weight: bold; color: #1e293b; }
+        #result-area { font-size: 1.4rem; font-weight: bold; }
+        .success { color: #059669; }
+        .error { color: #dc2626; }
     </style>
 </head>
 <body>
 
 <div id="quiz-container">
     <div id="quiz-content">
-        <h2 id="question">جاري التحميل...</h2>
+        <h2 id="question">من هو الشخص المقصود؟</h2>
         <div id="options"></div>
-        <button onclick="checkAnswer()" id="next-btn">تأكيد الإجابة</button>
+        <button onclick="checkAnswer()" id="submit-btn">تأكيد الإجابة</button>
     </div>
     <div id="result-area"></div>
 </div>
 
 <script>
-    // الأسئلة المدمجة داخل الكود (يمكنك إضافة المزيد هنا)
-    const questionsBank = [
-        {
-            title: "ما هي عاصمة المملكة العربية السعودية؟",
-            options: ["مكة المكرمة", "الرياض", "جدة", "المدينة المنورة"],
-            answer: "الرياض"
-        },
-        {
-            title: "كم عدد كواكب المجموعة الشمسية؟",
-            options: ["7", "8", "9", "10"],
-            answer: "8"
-        }
-    ];
+    // بيانات السؤال المطلوب
+    const quizData = {
+        title: "اختر الإجابة الصحيحة:",
+        options: ["قطة", "مازن", "مروان", "يوسف", "يربوع"],
+        answer: "مازن"
+    };
 
-    // اختيار سؤال عشوائي من القائمة
-    const q = questionsBank[Math.floor(Math.random() * questionsBank.length)];
     let selectedAnswer = "";
 
     function initQuiz() {
-        document.getElementById('question').innerText = q.title;
+        document.getElementById('question').innerText = quizData.title;
         const optionsDiv = document.getElementById('options');
         
-        q.options.forEach(opt => {
+        quizData.options.forEach(opt => {
             const btn = document.createElement('button');
             btn.className = 'option';
             btn.innerText = opt;
             btn.onclick = () => {
+                // إزالة التحديد من البقية وتحديد الزر الحالي
                 document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
                 btn.classList.add('selected');
                 selectedAnswer = opt;
@@ -102,19 +98,31 @@
 
     function checkAnswer() {
         if (!selectedAnswer) {
-            alert("يرجى اختيار إجابة أولاً!");
+            alert("يرجى اختيار اسم أولاً!");
             return;
         }
 
         const container = document.getElementById('quiz-container');
-        if (selectedAnswer === q.answer) {
-            container.innerHTML = `<div id="result-area" style="color: green;">إجابة صحيحة! 🎉<br><br><button onclick="location.reload()" id="next-btn">سؤال آخر</button></div>`;
+        if (selectedAnswer === quizData.answer) {
+            container.innerHTML = `
+                <div class="success">
+                    🎉 إجابة صحيحة!<br>
+                    لقد اخترت: ${selectedAnswer}
+                    <br><br>
+                    <button onclick="location.reload()" id="submit-btn">إعادة المحاولة</button>
+                </div>`;
         } else {
-            container.innerHTML = `<div id="result-area" style="color: red;">إجابة خاطئة! ❌<br><small>الإجابة الصحيحة هي: ${q.answer}</small><br><br><button onclick="location.reload()" id="next-btn">حاول مجدداً</button></div>`;
+            container.innerHTML = `
+                <div class="error">
+                    ❌ إجابة خاطئة!<br>
+                    <small>لقد اخترت "${selectedAnswer}"، حاول مرة أخرى.</small>
+                    <br><br>
+                    <button onclick="location.reload()" id="submit-btn">حاول مجدداً</button>
+                </div>`;
         }
     }
 
-    // تشغيل الاختبار عند تحميل الصفحة
+    // تشغيل السؤال
     initQuiz();
 </script>
 
